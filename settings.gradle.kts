@@ -24,3 +24,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Gamelifier"
 include(":app")
+include(":core:network")
+include(":core:database")
+include(":core:ui")
+include(":feature:catalog:api")
+include(":feature:catalog:impl")
