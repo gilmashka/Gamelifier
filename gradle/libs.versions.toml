@@ -21,6 +21,7 @@ coil3 = "3.1.0"
 inject = "1"
 appcompat = "1.8.0"
 material = "1.14.0"
+pagging = "3.5.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,7 @@ retrofit2-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", 
 okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp3" }
 okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp3" }
 kotlinx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+pagging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "pagging" }
 ##2DB
 room = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
@@ -59,6 +61,7 @@ coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp"
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+pagging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "pagging" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

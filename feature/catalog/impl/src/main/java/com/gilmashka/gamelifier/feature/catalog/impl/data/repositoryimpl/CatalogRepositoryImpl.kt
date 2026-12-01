@@ -1,13 +1,13 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.data.repositoryimpl
 
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.DataResult
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamesPage
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.repository.CatalogRepository
-import com.gilmashka.gamelifier.feature.catalog.impl.data.mapper.toDomain
 import com.gilmashka.gamelifier.feature.catalog.impl.data.network.CatalogApi
-import kotlinx.serialization.SerializationException
-import okio.IOException
-import java.util.concurrent.CancellationException
+import com.gilmashka.gamelifier.feature.catalog.impl.data.pagging.CatalogPagingSource
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 internal class CatalogRepositoryImpl @Inject constructor(
@@ -15,40 +15,14 @@ internal class CatalogRepositoryImpl @Inject constructor(
 ): CatalogRepository {
 
 
-    override suspend fun getStartFeed(
-        page: Int,
-        pageSize: Int
-    ): DataResult<GamesPage> =
-
-        try {
-            val response = api.getStartFeed(page, pageSize)
-
-            if (response.isSuccessful) {
-                val body = response.body()
-
-                if (body != null) {
-                    val pageData = GamesPage(
-                        games = body.results.orEmpty().toDomain(),
-                        hasNextPage = !body.next.isNullOrEmpty()
-                    )
-
-                    DataResult.Success(
-                        pageData
-                    )
-                } else {
-                    DataResult.UnknownError(IllegalStateException("Empty response body"))
-                }
-            } else {
-                DataResult.ApiError(
-                    code = response.code(),
-                    message = response.message()
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IOException) {
-            DataResult.NetworkError
-        } catch (e: SerializationException) {
-            DataResult.UnknownError(e)
-        }
+    override suspend fun getStartFeed(): Flow<PagingData<GamePreview>> =
+        Pager(
+            config = PagingConfig(
+                pageSize = CatalogApi.DEFAULT_PAGE_SIZE,
+                initialLoadSize = CatalogApi.DEFAULT_PAGE_SIZE,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = { CatalogPagingSource(api) }
+        ).flow
 }
+

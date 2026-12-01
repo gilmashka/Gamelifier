@@ -37,4 +37,7 @@ dependencies {
 
     implementation(libs.hilt)
     ksp(libs.hilt.compiler)
+
+    implementation(libs.pagging.compose)
+    implementation(libs.pagging.runtime)
 }

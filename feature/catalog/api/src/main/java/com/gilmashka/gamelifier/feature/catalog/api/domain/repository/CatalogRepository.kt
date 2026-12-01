@@ -1,13 +1,10 @@
 package com.gilmashka.gamelifier.feature.catalog.api.domain.repository
 
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.DataResult
+import androidx.paging.PagingData
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamesPage
+import kotlinx.coroutines.flow.Flow
 
 interface CatalogRepository {
 
-    suspend fun getStartFeed(
-        page: Int,
-        pageSize: Int
-    ): DataResult<GamesPage>
+    suspend fun getStartFeed(): Flow<PagingData<GamePreview>>
 }
