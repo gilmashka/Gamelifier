@@ -2,9 +2,13 @@ package com.gilmashka.network
 
 import android.content.Context
 import com.gilmashka.gamelifier.core.network.BuildConfig
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
-import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -12,58 +16,73 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
 
-object NetworkModule {
-    private lateinit var okHttpClient: OkHttpClient
-    lateinit var rawgRetrofitClient: Retrofit
-         private set
-    lateinit var firebaseRetrofitClient: Retrofit
-         private set
-    private const val API_KEY = BuildConfig.RAWG_API_KEY
+@Module
+@InstallIn(SingletonComponent::class)
+internal object NetworkModule {
 
+    private const val CACHE_DIR_NAME = "http_cache"
+    private const val CACHE_SIZE_BYTES = 10L * 1024L * 1024L
+    private const val CONNECT_TIMEOUT_SEC = 10L
+    private const val READ_TIMEOUT_SEC = 15L
+    private const val WRITE_TIMEOUT_SEC = 15L
+    private const val CALL_TIMEOUT_SEC = 40L
+    private const val RAWG_BASE_URL = "https://api.rawg.io/api/"
+    private const val CONTENT_TYPE_JSON = "application/json"
 
-    fun init(context: Context) {
-        val cacheDirectory = File(context.cacheDir, "http_cache")
-        val cache = Cache(cacheDirectory, 10L * 1024 * 1024)
-
-        okHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(40, TimeUnit.SECONDS)
-             .addNetworkInterceptor(
-                  HttpLoggingInterceptor().apply {
-                       level = HttpLoggingInterceptor.Level.BODY
-                  }
-             )
-            .cache(cache)
-            .build()
-
-        val rawgOkHttpClient: OkHttpClient = okHttpClient.newBuilder()
-            .addInterceptor { chain ->
-                val originalRequest = chain.request()
-                val newUrl = originalRequest.url.newBuilder()
-                    .addQueryParameter("key", API_KEY)
-                    .build()
-                val newRequest = originalRequest.newBuilder()
-                    .url(newUrl)
-                    .build()
-                chain.proceed(newRequest)
-            }
-            .build()
-
-        val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
-
-        val mediaType: MediaType = "application/json".toMediaType()
-
-        rawgRetrofitClient = Retrofit.Builder()
-             .client(rawgOkHttpClient)
-             .baseUrl("")
-             .addConverterFactory(json.asConverterFactory(mediaType))
-             .build()
-
+    @Provides
+    @Singleton
+    fun provideJson(): Json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
     }
+
+    @Provides
+    @Singleton
+    fun provideHttpCache(
+        @ApplicationContext context: Context
+    ): Cache {
+        val cacheDir = File(context.cacheDir, CACHE_DIR_NAME)
+        return Cache(cacheDir, CACHE_SIZE_BYTES)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHttpLoggingInterceptor(): HttpLoggingInterceptor {
+        return HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG){
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkhttpClient(
+        loggingInterceptor: HttpLoggingInterceptor,
+        apiKeyInterceptor: RawgApiKeyInterceptor,
+        cache: Cache
+    ): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(CONNECT_TIMEOUT_SEC, TimeUnit.SECONDS)
+        .readTimeout(READ_TIMEOUT_SEC, TimeUnit.SECONDS)
+        .writeTimeout(WRITE_TIMEOUT_SEC, TimeUnit.SECONDS)
+        .callTimeout(CALL_TIMEOUT_SEC, TimeUnit.SECONDS)
+        .cache(cache)
+        .addInterceptor(loggingInterceptor)
+        .addInterceptor(apiKeyInterceptor)
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideRawgRetrofitClient(
+        json: Json,
+        okHttpClient: OkHttpClient): Retrofit =
+        Retrofit.Builder()
+            .client(okHttpClient)
+            .baseUrl(RAWG_BASE_URL)
+            .addConverterFactory(json.asConverterFactory(CONTENT_TYPE_JSON.toMediaType()))
+            .build()
 }
