@@ -61,17 +61,26 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkhttpClient(
+    @CoilOkHttp
+    fun provideBaseOkHttpClient(
         loggingInterceptor: HttpLoggingInterceptor,
-        apiKeyInterceptor: RawgApiKeyInterceptor,
-        cache: Cache
     ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT_SEC, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_SEC, TimeUnit.SECONDS)
         .writeTimeout(WRITE_TIMEOUT_SEC, TimeUnit.SECONDS)
         .callTimeout(CALL_TIMEOUT_SEC, TimeUnit.SECONDS)
+        .addNetworkInterceptor(loggingInterceptor)
+        .build()
+
+    @Provides
+    @Singleton
+    @RawgOkHttp
+    fun provideRawgOkHttpClient(
+        @CoilOkHttp baseClient: OkHttpClient,
+        cache: Cache,
+        apiKeyInterceptor: RawgApiKeyInterceptor,
+    ): OkHttpClient = baseClient.newBuilder()
         .cache(cache)
-        .addInterceptor(loggingInterceptor)
         .addInterceptor(apiKeyInterceptor)
         .build()
 
