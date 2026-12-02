@@ -1,0 +1,49 @@
+package com.gilmashka.gamelifier.feature.catalog.impl.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
+import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetStartFeedUseCase
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+internal class CatalogViewModel @Inject constructor(
+    getStartFeedUseCase: GetStartFeedUseCase,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(CatalogState())
+    val state: StateFlow<CatalogState> = _state.asStateFlow()
+
+    private val _effect = Channel<CatalogEffect>(Channel.BUFFERED)
+    val effect: Flow<CatalogEffect> = _effect.receiveAsFlow()
+
+    val feedFlow: Flow<PagingData<GamePreview>> = getStartFeedUseCase()
+        .cachedIn(viewModelScope)
+
+    init {
+        // FB
+    }
+
+    fun onIntent(intent: CatalogIntent) {
+        when (intent) {
+            is CatalogIntent.GameClicked -> {
+                viewModelScope.launch {
+                    _effect.send(CatalogEffect.NavigateToDetails(intent.gameId))
+                }
+            }
+        }
+    }
+}

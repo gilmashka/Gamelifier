@@ -6,5 +6,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface CatalogRepository {
 
-    suspend fun getStartFeed(): Flow<PagingData<GamePreview>>
+    fun getStartFeed(): Flow<PagingData<GamePreview>>
 }

@@ -15,7 +15,7 @@ internal class CatalogRepositoryImpl @Inject constructor(
 ): CatalogRepository {
 
 
-    override suspend fun getStartFeed(): Flow<PagingData<GamePreview>> =
+    override fun getStartFeed(): Flow<PagingData<GamePreview>> =
         Pager(
             config = PagingConfig(
                 pageSize = CatalogApi.DEFAULT_PAGE_SIZE,

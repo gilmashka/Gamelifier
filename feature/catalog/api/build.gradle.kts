@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -30,4 +32,8 @@ dependencies {
 
     implementation(libs.pagging.compose)
     implementation(libs.pagging.runtime)
+
+    implementation(libs.hilt)
+    ksp(libs.hilt.compiler)
+
 }
