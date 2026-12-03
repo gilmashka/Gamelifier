@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-internal class CatalogViewModel @Inject constructor(
+class CatalogViewModel @Inject constructor(
     getStartFeedUseCase: GetStartFeedUseCase,
 ) : ViewModel() {
 
@@ -32,10 +32,6 @@ internal class CatalogViewModel @Inject constructor(
 
     val feedFlow: Flow<PagingData<GamePreview>> = getStartFeedUseCase()
         .cachedIn(viewModelScope)
-
-    init {
-        // FB
-    }
 
     fun onIntent(intent: CatalogIntent) {
         when (intent) {

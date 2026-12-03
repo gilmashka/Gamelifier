@@ -9,12 +9,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
+import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
+import java.net.Inet4Address
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -70,6 +72,9 @@ internal object NetworkModule {
         .writeTimeout(WRITE_TIMEOUT_SEC, TimeUnit.SECONDS)
         .callTimeout(CALL_TIMEOUT_SEC, TimeUnit.SECONDS)
         .addNetworkInterceptor(loggingInterceptor)
+        .dns { hostname ->
+            Dns.SYSTEM.lookup(hostname).filterIsInstance<Inet4Address>()
+        }
         .build()
 
     @Provides
@@ -88,7 +93,7 @@ internal object NetworkModule {
     @Singleton
     fun provideRawgRetrofitClient(
         json: Json,
-        okHttpClient: OkHttpClient): Retrofit =
+        @RawgOkHttp okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
             .client(okHttpClient)
             .baseUrl(RAWG_BASE_URL)
