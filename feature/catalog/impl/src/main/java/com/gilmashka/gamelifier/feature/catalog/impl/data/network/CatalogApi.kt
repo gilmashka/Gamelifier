@@ -1,6 +1,8 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.data.network
 
 import com.gilmashka.gamelifier.feature.catalog.impl.data.model.FeedDto
+import com.gilmashka.gamelifier.feature.catalog.impl.data.model.GenreListDto
+import com.gilmashka.gamelifier.feature.catalog.impl.data.model.PlatformListDto
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -14,8 +16,23 @@ internal interface CatalogApi {
         @Query(value = "ordering") ordering: String = DEFAULT_ORDERING
     ): Response<FeedDto>
 
+    @GET("genres")
+    suspend fun getGenres(
+        @Query("ordering") ordering: String = DEFAULT_PLATFORM_AND_GENRES_ORDERING,
+        @Query(value = "page_size") pageSize: Int = DEFAULT_PLATFORM_AND_GENRES_PAGE_SIZE
+    ): GenreListDto
+
+    @GET("platforms")
+    suspend fun getPlatforms(
+        @Query("ordering") ordering: String = DEFAULT_PLATFORM_AND_GENRES_ORDERING,
+        @Query(value = "page_size") pageSize: Int = DEFAULT_PLATFORM_AND_GENRES_PAGE_SIZE
+    ): PlatformListDto
+
+
     companion object {
         const val DEFAULT_PAGE_SIZE = 15
         const val DEFAULT_ORDERING = "-metacritic"
+        const val DEFAULT_PLATFORM_AND_GENRES_ORDERING = "-games_count"
+        const val DEFAULT_PLATFORM_AND_GENRES_PAGE_SIZE = 50
     }
 }

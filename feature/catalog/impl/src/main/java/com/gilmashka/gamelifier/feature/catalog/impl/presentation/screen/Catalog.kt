@@ -40,17 +40,15 @@ fun CatalogRoute(
     onNavigateToDetails: (Int) -> Unit,
     viewModel: CatalogViewModel = hiltViewModel(),
 ) {
-    // 1. Подписываемся на MVI-стейт с учётом жизненного цикла экрана
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // 2. Превращаем Flow<PagingData> в объект, который умеет читать LazyColumn
     val games = viewModel.feedFlow.collectAsLazyPagingItems()
 
-    // 3. Слушаем одноразовые команды (Effect) из Channel
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is CatalogEffect.NavigateToDetails -> onNavigateToDetails(effect.gameId)
+                is CatalogEffect.ShowMessage -> {}
             }
         }
     }
@@ -75,14 +73,12 @@ internal fun CatalogScreen(
                 .padding(innerPadding),
         ) {
             when (val refreshState = games.loadState.refresh) {
-                // Первая загрузка списка
                 is LoadState.Loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
 
-                // Ошибка при первой загрузке (например, нет сети)
                 is LoadState.Error -> {
                     Column(
                         modifier = Modifier
@@ -98,7 +94,6 @@ internal fun CatalogScreen(
                     }
                 }
 
-                // Данные успешно загружены — рисуем список
                 is LoadState.NotLoading -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -107,21 +102,19 @@ internal fun CatalogScreen(
                     ) {
                         items(
                             count = games.itemCount,
-                            key = games.itemKey { it.id }, // Помогает Compose не перерисовывать лишнее
+                            key = games.itemKey { it.id },
                         ) { index ->
                             val game = games[index]
                             if (game != null) {
                                 GameCard(
                                     game = game,
                                     onClick = {
-                                        // Шлём Intent наверх, не вызывая навигацию напрямую
                                         onIntent(CatalogIntent.GameClicked(game.id))
                                     },
                                 )
                             }
                         }
 
-                        // Подвал списка: догрузка следующей страницы при скролле
                         when (games.loadState.append) {
                             is LoadState.Loading -> {
                                 item {

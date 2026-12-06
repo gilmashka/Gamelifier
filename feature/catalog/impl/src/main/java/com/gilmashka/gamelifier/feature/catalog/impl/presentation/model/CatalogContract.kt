@@ -1,7 +1,13 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.presentation.model
 
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Genre
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
+
 data class CatalogState(
     val isRefreshing: Boolean = false,
+
+    val genres: List<Genre> = emptyList(),
+    val platforms: List<Platform> = emptyList()
 )
 
 sealed interface CatalogIntent {
@@ -10,4 +16,5 @@ sealed interface CatalogIntent {
 
 sealed interface CatalogEffect {
     data class NavigateToDetails(val gameId: Int) : CatalogEffect
+    data class ShowMessage(val message: String): CatalogEffect
 }
