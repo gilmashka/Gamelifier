@@ -34,13 +34,10 @@ import androidx.paging.compose.itemKey
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Genre
-import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.viewmodel.CatalogViewModel
-import java.nio.file.WatchEvent
 
 @Composable
 fun CatalogRoute(
@@ -63,7 +60,9 @@ fun CatalogRoute(
     CatalogScreen(
         state = state,
         games = games,
-        onIntent = viewModel::onIntent,
+        onIntent = { intent ->
+            viewModel.onIntent(intent)
+        },
     )
 }
 
@@ -238,6 +237,4 @@ fun TopScaffoldBar(
             )
         }
     }
-
-
 }

@@ -9,6 +9,13 @@ import javax.inject.Inject
 class GetStartFeedUseCase @Inject constructor(
     private val repository: CatalogRepository,
 ) {
-    operator fun invoke(): Flow<
-            PagingData<GamePreview>> = repository.getStartFeed()
+    operator fun invoke(
+        query: String?,
+        genreId: String?,
+        platformId: String?
+    ): Flow<PagingData<GamePreview>> = repository.getStartFeed(
+        query = query,
+        genreId = genreId,
+        platformId = platformId
+    )
 }

@@ -8,7 +8,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface CatalogRepository {
 
-    fun getStartFeed(): Flow<PagingData<GamePreview>>
+    fun getStartFeed(
+        genreId: String? = null,
+        platformId: String? = null,
+        query: String? = null
+    ): Flow<PagingData<GamePreview>>
 
     suspend fun getGenres(): Result<List<Genre>>
 

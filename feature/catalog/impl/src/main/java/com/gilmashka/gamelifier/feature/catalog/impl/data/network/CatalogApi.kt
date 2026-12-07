@@ -13,7 +13,10 @@ internal interface CatalogApi {
     suspend fun getStartFeed(
         @Query(value = "page") page: Int,
         @Query(value = "page_size") pageSize: Int = DEFAULT_PAGE_SIZE,
-        @Query(value = "ordering") ordering: String = DEFAULT_ORDERING
+        @Query(value = "ordering") ordering: String = DEFAULT_ORDERING,
+        @Query(value = "genres") genreId: String? = null,
+        @Query(value = "platforms") platformId: String? = null,
+        @Query(value = "search") query: String? = null
     ): Response<FeedDto>
 
     @GET("genres")

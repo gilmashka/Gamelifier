@@ -11,6 +11,9 @@ import okio.IOException
 import retrofit2.HttpException
 
 internal class CatalogPagingSource(
+    private val query: String? = null,
+    private val genreId: String? = null,
+    private val platformId: String? = null,
     private val api: CatalogApi
 ): PagingSource<Int, GamePreview>() {
 
@@ -26,7 +29,10 @@ internal class CatalogPagingSource(
         return try {
             val response = api.getStartFeed(
                 page = page,
-                pageSize = params.loadSize
+                pageSize = params.loadSize,
+                query = query,
+                genreId = genreId,
+                platformId = platformId
             )
             val body = response.body()
 

@@ -11,7 +11,6 @@ import com.gilmashka.gamelifier.feature.catalog.impl.data.mapper.toDomain
 import com.gilmashka.gamelifier.feature.catalog.impl.data.network.CatalogApi
 import com.gilmashka.gamelifier.feature.catalog.impl.data.pagging.CatalogPagingSource
 import com.gilmashka.network.safeCall
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -21,14 +20,23 @@ internal class CatalogRepositoryImpl @Inject constructor(
 ): CatalogRepository {
 
 
-    override fun getStartFeed(): Flow<PagingData<GamePreview>> =
+    override fun getStartFeed(
+        genreId: String? ,
+        platformId: String?,
+        query: String?
+    ): Flow<PagingData<GamePreview>> =
         Pager(
             config = PagingConfig(
                 pageSize = CatalogApi.DEFAULT_PAGE_SIZE,
                 initialLoadSize = CatalogApi.DEFAULT_PAGE_SIZE,
                 prefetchDistance = 5
             ),
-            pagingSourceFactory = { CatalogPagingSource(api) }
+            pagingSourceFactory = { CatalogPagingSource(
+                api = api,
+                query = query,
+                genreId = genreId,
+                platformId = platformId
+                ) }
         ).flow
 
     override suspend fun getGenres(): Result<List<Genre>> {

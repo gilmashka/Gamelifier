@@ -19,14 +19,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class CatalogViewModel @Inject constructor(
-    private val getStartFeedUseCase: GetStartFeedUseCase,
+    getStartFeedUseCase: GetStartFeedUseCase,
     private val getGenresUseCase: GetGenresUseCase,
     private val getPlatformsUseCase: GetPlatformsUseCase
 ) : ViewModel() {
@@ -37,7 +42,22 @@ class CatalogViewModel @Inject constructor(
     private val _effect = Channel<CatalogEffect>(Channel.BUFFERED)
     val effect: Flow<CatalogEffect> = _effect.receiveAsFlow()
 
-    val feedFlow: Flow<PagingData<GamePreview>> = getStartFeedUseCase()
+    val feedFlow: Flow<PagingData<GamePreview>> = _state.map { value ->
+        FeedFilterParams(
+            query = value.query.trim().takeIf { it.isNotEmpty() },
+            genreId = value.currentGenre?.id?.toString(),
+            platformId = value.currentPlatform?.id?.toString()
+        )
+    }
+        .distinctUntilChanged()
+        .debounce(500.milliseconds)
+        .flatMapLatest { params ->
+            getStartFeedUseCase(
+                query = params.query,
+                genreId = params.genreId,
+                platformId = params.platformId
+            )
+        }
         .cachedIn(viewModelScope)
 
     init {
@@ -51,9 +71,27 @@ class CatalogViewModel @Inject constructor(
                 }
             }
 
-            is CatalogIntent.GenreClicked -> TODO()
-            is CatalogIntent.PlatformClicked -> TODO()
-            is CatalogIntent.SearchInput -> TODO()
+            is CatalogIntent.GenreClicked -> {
+                _state.update { currentState ->
+                    currentState.copy(currentGenre = intent.genre)
+                }
+            }
+            is CatalogIntent.PlatformClicked -> {
+                _state.update { currentState ->
+                    currentState.copy(currentPlatform = intent.platform)
+                }
+            }
+            is CatalogIntent.SearchInput -> {
+                if (searchQueryUpdater(intent.query)) {
+                    _state.update { currentState ->
+                        currentState.copy(query = intent.query)
+                    }
+                } else {
+                    viewModelScope.launch {
+                        _effect.send(ShowMessage(message = "Search query too long"))
+                    }
+                }
+            }
         }
     }
 
@@ -78,8 +116,18 @@ class CatalogViewModel @Inject constructor(
 
             val error = genresResult.exceptionOrNull() ?: platformsResult.exceptionOrNull()
             if (error != null) {
-                _effect.send(CatalogEffect.ShowMessage("Couldn't load filter lists"))
+                _effect.send(ShowMessage("Couldn't load filter lists"))
             }
         }
     }
+
+    private fun searchQueryUpdater(text: String): Boolean {
+        return text.length <= 25
+    }
+
+    private data class FeedFilterParams(
+        val query: String? = null,
+        val genreId: String? = null,
+        val platformId: String? = null
+    )
 }

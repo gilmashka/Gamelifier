@@ -18,10 +18,11 @@ sealed interface CatalogIntent {
     data class GameClicked(val gameId: Int) : CatalogIntent
     data class GenreClicked(val genre: Genre?) : CatalogIntent
     data class PlatformClicked(val platform: Platform?) : CatalogIntent
-    data class SearchInput(val text: String) : CatalogIntent
+    data class SearchInput(val query: String) : CatalogIntent
 }
 
 sealed interface CatalogEffect {
     data class NavigateToDetails(val gameId: Int) : CatalogEffect
     data class ShowMessage(val message: String): CatalogEffect
+
 }
