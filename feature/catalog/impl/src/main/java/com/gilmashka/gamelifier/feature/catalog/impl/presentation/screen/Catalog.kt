@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,11 +31,16 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
+import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Genre
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.viewmodel.CatalogViewModel
+import java.nio.file.WatchEvent
 
 @Composable
 fun CatalogRoute(
@@ -66,7 +73,14 @@ internal fun CatalogScreen(
     games: LazyPagingItems<GamePreview>,
     onIntent: (CatalogIntent) -> Unit,
 ) {
-    Scaffold { innerPadding ->
+    Scaffold(
+        topBar = {
+            TopScaffoldBar(
+                state = state,
+                onIntent = onIntent
+            )
+        }
+    ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -176,4 +190,54 @@ private fun GameCard(
             )
         }
     }
+}
+
+@Composable
+fun TopScaffoldBar(
+    state: CatalogState,
+    onIntent: (CatalogIntent) -> Unit
+){
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        GamelifierSearchField(
+            query = state.query,
+            onQueryChange = { query ->
+                onIntent(CatalogIntent.SearchInput(query))
+            }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GamelifierFilterDropdownChip(
+                items = state.genres,
+                selectedItem = state.currentGenre,
+                defaultLabel = "Genre",
+                itemLabel = {it.name},
+                onItemSelected = { genre ->
+                    onIntent(CatalogIntent.GenreClicked(genre))
+                }
+            )
+
+            GamelifierFilterDropdownChip(
+                items = state.platforms,
+                selectedItem = state.currentPlatform,
+                defaultLabel = "Platform",
+                itemLabel = {it.name},
+                onItemSelected = { platform ->
+                    onIntent(CatalogIntent.PlatformClicked(platform))
+                }
+            )
+        }
+    }
+
+
 }

@@ -7,11 +7,18 @@ data class CatalogState(
     val isRefreshing: Boolean = false,
 
     val genres: List<Genre> = emptyList(),
-    val platforms: List<Platform> = emptyList()
+    val platforms: List<Platform> = emptyList(),
+    val currentGenre: Genre? = null,
+    val currentPlatform: Platform? = null,
+
+    val query: String = ""
 )
 
 sealed interface CatalogIntent {
     data class GameClicked(val gameId: Int) : CatalogIntent
+    data class GenreClicked(val genre: Genre?) : CatalogIntent
+    data class PlatformClicked(val platform: Platform?) : CatalogIntent
+    data class SearchInput(val text: String) : CatalogIntent
 }
 
 sealed interface CatalogEffect {

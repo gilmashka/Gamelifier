@@ -9,6 +9,7 @@ import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetGenresUseC
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetPlatformsUseCase
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetStartFeedUseCase
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect.*
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,9 +47,13 @@ class CatalogViewModel @Inject constructor(
         when (intent) {
             is CatalogIntent.GameClicked -> {
                 viewModelScope.launch {
-                    _effect.send(CatalogEffect.NavigateToDetails(intent.gameId))
+                    _effect.send(NavigateToDetails(intent.gameId))
                 }
             }
+
+            is CatalogIntent.GenreClicked -> TODO()
+            is CatalogIntent.PlatformClicked -> TODO()
+            is CatalogIntent.SearchInput -> TODO()
         }
     }
 
