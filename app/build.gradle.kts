@@ -55,6 +55,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(project(":core:network"))
+    implementation(project(":core:ui"))
     implementation(project(":feature:catalog:impl"))
 
     implementation(libs.hilt)
