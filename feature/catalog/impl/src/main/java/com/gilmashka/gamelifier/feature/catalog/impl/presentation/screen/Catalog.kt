@@ -20,16 +20,24 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -52,21 +60,41 @@ fun CatalogRoute(
     viewModel: CatalogViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-
     val games = viewModel.feedFlow.collectAsLazyPagingItems()
 
-    LaunchedEffect(Unit) {
-        viewModel.effect.collect { effect ->
-            when (effect) {
-                is CatalogEffect.NavigateToDetails -> onNavigateToDetails(effect.gameId)
-                is CatalogEffect.ShowMessage -> {}
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnNavigateToDetails by rememberUpdatedState(onNavigateToDetails)
+
+    LaunchedEffect(viewModel.effect, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.effect.collect { effect ->
+                when (effect) {
+                    is CatalogEffect.NavigateToDetails -> {
+                        currentOnNavigateToDetails(effect.gameId)
+                    }
+                    is CatalogEffect.ShowMessage -> {
+                        snackbarHostState.showSnackbar(
+                            message = effect.message,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
+                }
             }
+        }
+    }
+
+    LaunchedEffect(games.loadState.refresh) {
+        val errorState = games.loadState.refresh as? LoadState.Error
+        errorState?.error?.localizedMessage?.let { errorMessage ->
+            snackbarHostState.showSnackbar(errorMessage)
         }
     }
 
     CatalogScreen(
         state = state,
         games = games,
+        snackbarHostState = snackbarHostState,
         onIntent = { intent ->
             viewModel.onIntent(intent)
         },
@@ -77,6 +105,7 @@ fun CatalogRoute(
 internal fun CatalogScreen(
     state: CatalogState,
     games: LazyPagingItems<GamePreview>,
+    snackbarHostState: SnackbarHostState,
     onIntent: (CatalogIntent) -> Unit,
 ) {
     Scaffold(
@@ -85,6 +114,9 @@ internal fun CatalogScreen(
                 state = state,
                 onIntent = onIntent
             )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
     ) { innerPadding ->
         Box(
