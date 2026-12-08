@@ -34,7 +34,7 @@ internal interface CatalogApi {
 
     companion object {
         const val DEFAULT_PAGE_SIZE = 15
-        const val DEFAULT_ORDERING = "-metacritic"
+        const val DEFAULT_ORDERING = "-added"
         const val DEFAULT_PLATFORM_AND_GENRES_ORDERING = "-games_count"
         const val DEFAULT_PLATFORM_AND_GENRES_PAGE_SIZE = 50
     }

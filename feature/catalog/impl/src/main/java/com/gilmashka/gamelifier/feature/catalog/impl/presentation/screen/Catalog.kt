@@ -1,6 +1,6 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.presentation.screen
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
+import com.gilmashka.gamelifier.core.ui.components.GamelifierGameCard
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
@@ -119,11 +121,16 @@ internal fun CatalogScreen(
                         ) { index ->
                             val game = games[index]
                             if (game != null) {
-                                GameCard(
-                                    game = game,
-                                    onClick = {
-                                        onIntent(CatalogIntent.GameClicked(game.id))
-                                    },
+                                GamelifierGameCard(
+                                    id = game.id,
+                                    name = game.name,
+                                    backgroundImage = game.backgroundImage,
+                                    rating = game.rating,
+                                    metacritic = game.metacritic,
+                                    released = game.released,
+                                    onClick = { id ->
+                                        onIntent(CatalogIntent.GameClicked(id))
+                                    }
                                 )
                             }
                         }
@@ -168,73 +175,57 @@ internal fun CatalogScreen(
 }
 
 @Composable
-private fun GameCard(
-    game: GamePreview,
-    onClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = game.name,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Рейтинг: ${game.rating}",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
-@Composable
 fun TopScaffoldBar(
     state: CatalogState,
     onIntent: (CatalogIntent) -> Unit
 ){
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
-        GamelifierSearchField(
-            query = state.query,
-            onQueryChange = { query ->
-                onIntent(CatalogIntent.SearchInput(query))
-            }
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
+    ){
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.Start
         ) {
-            GamelifierFilterDropdownChip(
-                items = state.genres,
-                selectedItem = state.currentGenre,
-                defaultLabel = "Genre",
-                itemLabel = {it.name},
-                onItemSelected = { genre ->
-                    onIntent(CatalogIntent.GenreClicked(genre))
+            GamelifierSearchField(
+                query = state.query,
+                onQueryChange = { query ->
+                    onIntent(CatalogIntent.SearchInput(query))
                 }
             )
 
-            GamelifierFilterDropdownChip(
-                items = state.platforms,
-                selectedItem = state.currentPlatform,
-                defaultLabel = "Platform",
-                itemLabel = {it.name},
-                onItemSelected = { platform ->
-                    onIntent(CatalogIntent.PlatformClicked(platform))
-                }
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GamelifierFilterDropdownChip(
+                    items = state.genres,
+                    selectedItem = state.currentGenre,
+                    defaultLabel = "Genre",
+                    itemLabel = {it.name},
+                    onItemSelected = { genre ->
+                        onIntent(CatalogIntent.GenreClicked(genre))
+                    }
+                )
+
+                GamelifierFilterDropdownChip(
+                    items = state.platforms,
+                    selectedItem = state.currentPlatform,
+                    defaultLabel = "Platform",
+                    itemLabel = {it.name},
+                    onItemSelected = { platform ->
+                        onIntent(CatalogIntent.PlatformClicked(platform))
+                    }
+                )
+            }
         }
     }
 }
