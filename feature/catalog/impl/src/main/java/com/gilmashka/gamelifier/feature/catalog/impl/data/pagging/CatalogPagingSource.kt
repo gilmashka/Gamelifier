@@ -14,7 +14,9 @@ internal class CatalogPagingSource(
     private val query: String? = null,
     private val genreId: String? = null,
     private val platformId: String? = null,
-    private val api: CatalogApi
+    private val ordering: String,
+    private val api: CatalogApi,
+
 ): PagingSource<Int, GamePreview>() {
 
     override fun getRefreshKey(state: PagingState<Int, GamePreview>): Int? {
@@ -32,7 +34,8 @@ internal class CatalogPagingSource(
                 pageSize = params.loadSize,
                 query = query,
                 genreId = genreId,
-                platformId = platformId
+                platformId = platformId,
+                ordering = ordering
             )
             val body = response.body()
 

@@ -5,8 +5,10 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Genre
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Ordering
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 import com.gilmashka.gamelifier.feature.catalog.api.domain.repository.CatalogRepository
+import com.gilmashka.gamelifier.feature.catalog.impl.data.mapper.toData
 import com.gilmashka.gamelifier.feature.catalog.impl.data.mapper.toDomain
 import com.gilmashka.gamelifier.feature.catalog.impl.data.network.CatalogApi
 import com.gilmashka.gamelifier.feature.catalog.impl.data.pagging.CatalogPagingSource
@@ -23,7 +25,8 @@ internal class CatalogRepositoryImpl @Inject constructor(
     override fun getStartFeed(
         genreId: String? ,
         platformId: String?,
-        query: String?
+        query: String?,
+        ordering: Ordering
     ): Flow<PagingData<GamePreview>> =
         Pager(
             config = PagingConfig(
@@ -35,7 +38,8 @@ internal class CatalogRepositoryImpl @Inject constructor(
                 api = api,
                 query = query,
                 genreId = genreId,
-                platformId = platformId
+                platformId = platformId,
+                ordering = ordering.toData()
                 ) }
         ).flow
 

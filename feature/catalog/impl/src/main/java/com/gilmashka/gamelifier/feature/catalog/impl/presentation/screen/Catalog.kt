@@ -1,6 +1,7 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +37,10 @@ import androidx.paging.compose.itemKey
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
 import com.gilmashka.gamelifier.core.ui.components.GamelifierGameCard
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
+import com.gilmashka.gamelifier.core.ui.components.GamelifierSortSelector
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingType
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
@@ -192,7 +197,7 @@ fun TopScaffoldBar(
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.Start
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             GamelifierSearchField(
                 query = state.query,
@@ -202,10 +207,27 @@ fun TopScaffoldBar(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                GamelifierSortSelector(
+                    items = OrderingType.entries,
+                    selectedItem = state.orderingType,
+                    isAscending = state.orderingDirection == OrderingDirection.ASC,
+                    onItemSelected = { type ->
+                        onIntent(CatalogIntent.OrderingTypeClicked(type))
+                    },
+                    itemLabel = { type ->
+                        type.uiTitle
+                    },
+                    onDirectionToggle = {
+                        onIntent(CatalogIntent.OrderingDirectionToggle)
+                    }
+                )
+
                 GamelifierFilterDropdownChip(
                     items = state.genres,
                     selectedItem = state.currentGenre,

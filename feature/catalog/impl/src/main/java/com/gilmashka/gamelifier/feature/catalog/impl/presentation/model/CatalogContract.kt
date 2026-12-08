@@ -1,6 +1,8 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.presentation.model
 
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Genre
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingType
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 
 data class CatalogState(
@@ -11,7 +13,10 @@ data class CatalogState(
     val currentGenre: Genre? = null,
     val currentPlatform: Platform? = null,
 
-    val query: String = ""
+    val query: String = "",
+
+    val orderingType: OrderingType = OrderingType.POPULARITY,
+    val orderingDirection: OrderingDirection = OrderingDirection.DESC
 )
 
 sealed interface CatalogIntent {
@@ -19,6 +24,9 @@ sealed interface CatalogIntent {
     data class GenreClicked(val genre: Genre?) : CatalogIntent
     data class PlatformClicked(val platform: Platform?) : CatalogIntent
     data class SearchInput(val query: String) : CatalogIntent
+
+    data class OrderingTypeClicked(val type: OrderingType): CatalogIntent
+    object OrderingDirectionToggle: CatalogIntent
 }
 
 sealed interface CatalogEffect {

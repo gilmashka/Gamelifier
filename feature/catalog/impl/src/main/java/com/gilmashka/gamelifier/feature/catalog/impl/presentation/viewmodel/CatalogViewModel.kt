@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Ordering
+import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetGenresUseCase
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetPlatformsUseCase
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetStartFeedUseCase
@@ -13,6 +15,8 @@ import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogE
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -42,11 +46,16 @@ class CatalogViewModel @Inject constructor(
     private val _effect = Channel<CatalogEffect>(Channel.BUFFERED)
     val effect: Flow<CatalogEffect> = _effect.receiveAsFlow()
 
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     val feedFlow: Flow<PagingData<GamePreview>> = _state.map { value ->
         FeedFilterParams(
             query = value.query.trim().takeIf { it.isNotEmpty() },
             genreId = value.currentGenre?.id?.toString(),
-            platformId = value.currentPlatform?.id?.toString()
+            platformId = value.currentPlatform?.id?.toString(),
+            ordering = Ordering(
+                type = value.orderingType,
+                direction = value.orderingDirection
+            )
         )
     }
         .distinctUntilChanged()
@@ -55,7 +64,8 @@ class CatalogViewModel @Inject constructor(
             getStartFeedUseCase(
                 query = params.query,
                 genreId = params.genreId,
-                platformId = params.platformId
+                platformId = params.platformId,
+                ordering = params.ordering
             )
         }
         .cachedIn(viewModelScope)
@@ -90,6 +100,23 @@ class CatalogViewModel @Inject constructor(
                     viewModelScope.launch {
                         _effect.send(ShowMessage(message = "Search query too long"))
                     }
+                }
+            }
+
+            CatalogIntent.OrderingDirectionToggle -> {
+                if (_state.value.orderingDirection == OrderingDirection.ASC) {
+                    _state.update { currentValue ->
+                        currentValue.copy(orderingDirection = OrderingDirection.DESC)
+                    }
+                } else {
+                    _state.update { currentValue ->
+                        currentValue.copy(orderingDirection = OrderingDirection.ASC)
+                    }
+                }
+            }
+            is CatalogIntent.OrderingTypeClicked -> {
+                _state.update { currentValue ->
+                    currentValue.copy(orderingType = intent.type)
                 }
             }
         }
@@ -128,6 +155,7 @@ class CatalogViewModel @Inject constructor(
     private data class FeedFilterParams(
         val query: String? = null,
         val genreId: String? = null,
-        val platformId: String? = null
+        val platformId: String? = null,
+        val ordering: Ordering
     )
 }
