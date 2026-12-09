@@ -15,9 +15,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class CatalogBindModule {
+
     @Binds
     abstract fun bindCatalogRepository(
-        impl: CatalogRepositoryImpl,
+        impl: CatalogRepositoryImpl
     ): CatalogRepository
 
     companion object {

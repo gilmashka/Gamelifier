@@ -4,5 +4,5 @@ import com.gilmashka.gamelifier.feature.game.api.domain.model.GameDetails
 
 interface GameRepository {
 
-    suspend fun getGameDetails(id: Int): GameDetails
+    suspend fun getGameDetails(id: Int): Result<GameDetails>
 }

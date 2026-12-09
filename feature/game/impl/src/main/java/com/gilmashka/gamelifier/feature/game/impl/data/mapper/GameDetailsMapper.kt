@@ -6,7 +6,9 @@ import com.gilmashka.gamelifier.feature.game.impl.data.model.GameDetailsDto
 import com.gilmashka.gamelifier.feature.game.impl.data.model.GameScreenshotsResponseDto
 import com.gilmashka.gamelifier.feature.game.impl.data.model.PlatformWrapperDto
 
-internal fun GameDetailsDto.toDomain(screenshotsDto: GameScreenshotsResponseDto): GameDetails =
+internal fun GameDetailsDto.toDomain(
+    screenshots: List<String>?
+): GameDetails =
     GameDetails(
         id = this.id,
         name = this.name,
@@ -17,10 +19,10 @@ internal fun GameDetailsDto.toDomain(screenshotsDto: GameScreenshotsResponseDto)
         backgroundImage = this.backgroundImage,
         additionalBackgroundImage = this.additionalBackgroundImage,
         platforms = this.platforms.toDomain(),
-        screenshots = screenshotsDto.toDomain()
+        screenshots = screenshots ?: emptyList()
     )
 
-private fun GameScreenshotsResponseDto?.toDomain(): List<String> {
+internal fun GameScreenshotsResponseDto?.toDomain(): List<String> {
     return if (this?.screenshots.isNullOrEmpty()) {
         emptyList()
     } else {
