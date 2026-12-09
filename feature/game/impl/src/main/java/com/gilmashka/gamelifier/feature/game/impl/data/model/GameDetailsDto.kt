@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class GameDetailsDto(
     val id: Int,
     val name: String,
+    @SerialName("description_raw")
     val description: String,
     val metacritic: Int?,
     val released: String?,
