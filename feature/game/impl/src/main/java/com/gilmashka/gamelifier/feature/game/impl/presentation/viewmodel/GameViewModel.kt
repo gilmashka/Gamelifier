@@ -61,7 +61,7 @@ class GameViewModel @Inject constructor(
                     }
                 },
                 onFailure = { error ->
-                    val errorMessage = "Couldn't load game details, caused: ${error::class.simpleName ?: "Unknown error"}"
+                    val errorMessage = "Couldn't load game details: ${error.localizedMessage ?: error::class.simpleName}"
                     _state.update {
                         it.copy(current = GameStateCurrent.Error(message = errorMessage))
                     }
