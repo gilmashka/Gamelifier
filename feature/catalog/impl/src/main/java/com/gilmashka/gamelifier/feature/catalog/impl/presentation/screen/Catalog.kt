@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +28,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +49,8 @@ import androidx.paging.compose.itemKey
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
 import com.gilmashka.gamelifier.core.ui.components.GamelifierGameCard
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
+import com.gilmashka.gamelifier.core.ui.components.GamelifierSecondaryButton
+import com.gilmashka.gamelifier.core.ui.components.GamelifierSecondaryIconButton
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSortSelector
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
@@ -108,6 +114,8 @@ internal fun CatalogScreen(
     snackbarHostState: SnackbarHostState,
     onIntent: (CatalogIntent) -> Unit,
 ) {
+    val isRefreshing = games.loadState.refresh is LoadState.Loading && games.itemCount > 0
+
     Scaffold(
         topBar = {
             TopScaffoldBar(
@@ -147,62 +155,70 @@ internal fun CatalogScreen(
                 }
 
                 is LoadState.NotLoading -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    PullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = {
+                            games.refresh()
+                        },
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        items(
-                            count = games.itemCount,
-                            key = games.itemKey { it.id },
-                        ) { index ->
-                            val game = games[index]
-                            if (game != null) {
-                                GamelifierGameCard(
-                                    id = game.id,
-                                    name = game.name,
-                                    backgroundImage = game.backgroundImage,
-                                    rating = game.rating,
-                                    metacritic = game.metacritic,
-                                    released = game.released,
-                                    onClick = { id ->
-                                        onIntent(CatalogIntent.GameClicked(id))
-                                    }
-                                )
-                            }
-                        }
-
-                        when (games.loadState.append) {
-                            is LoadState.Loading -> {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        CircularProgressIndicator()
-                                    }
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(
+                                count = games.itemCount,
+                                key = games.itemKey { it.id },
+                            ) { index ->
+                                val game = games[index]
+                                if (game != null) {
+                                    GamelifierGameCard(
+                                        id = game.id,
+                                        name = game.name,
+                                        backgroundImage = game.backgroundImage,
+                                        rating = game.rating,
+                                        metacritic = game.metacritic,
+                                        released = game.released,
+                                        onClick = { id ->
+                                            onIntent(CatalogIntent.GameClicked(id))
+                                        }
+                                    )
                                 }
                             }
 
-                            is LoadState.Error -> {
-                                item {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text(text = "Не удалось загрузить ещё")
-                                        Button(onClick = { games.retry() }) {
-                                            Text(text = "Повторить")
+                            when (games.loadState.append) {
+                                is LoadState.Loading -> {
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            CircularProgressIndicator()
                                         }
                                     }
                                 }
-                            }
 
-                            is LoadState.NotLoading -> Unit
+                                is LoadState.Error -> {
+                                    item {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Text(text = "Не удалось загрузить ещё")
+                                            Button(onClick = { games.retry() }) {
+                                                Text(text = "Повторить")
+                                            }
+                                        }
+                                    }
+                                }
+
+                                is LoadState.NotLoading -> Unit
+                            }
                         }
                     }
                 }
@@ -260,25 +276,36 @@ fun TopScaffoldBar(
                     }
                 )
 
-                GamelifierFilterDropdownChip(
-                    items = state.genres,
-                    selectedItem = state.currentGenre,
-                    defaultLabel = "Genre",
-                    itemLabel = {it.name},
-                    onItemSelected = { genre ->
-                        onIntent(CatalogIntent.GenreClicked(genre))
-                    }
-                )
+                if (state.isError){
+                    GamelifierSecondaryIconButton(
+                        icon = Icons.Default.Refresh,
+                        onClick = {
+                            onIntent(CatalogIntent.RefreshFilters)
+                        },
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = "refresh filters"
+                    )
+                } else {
+                    GamelifierFilterDropdownChip(
+                        items = state.genres,
+                        selectedItem = state.currentGenre,
+                        defaultLabel = "Genre",
+                        itemLabel = {it.name},
+                        onItemSelected = { genre ->
+                            onIntent(CatalogIntent.GenreClicked(genre))
+                        }
+                    )
 
-                GamelifierFilterDropdownChip(
-                    items = state.platforms,
-                    selectedItem = state.currentPlatform,
-                    defaultLabel = "Platform",
-                    itemLabel = {it.name},
-                    onItemSelected = { platform ->
-                        onIntent(CatalogIntent.PlatformClicked(platform))
-                    }
-                )
+                    GamelifierFilterDropdownChip(
+                        items = state.platforms,
+                        selectedItem = state.currentPlatform,
+                        defaultLabel = "Platform",
+                        itemLabel = {it.name},
+                        onItemSelected = { platform ->
+                            onIntent(CatalogIntent.PlatformClicked(platform))
+                        }
+                    )
+                }
             }
         }
     }

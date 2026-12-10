@@ -119,11 +119,23 @@ class CatalogViewModel @Inject constructor(
                     currentValue.copy(orderingType = intent.type)
                 }
             }
+
+            CatalogIntent.RefreshFilters -> {
+                loadFilters()
+            }
         }
     }
 
     fun loadFilters() {
         viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isError = false,
+                    platforms = emptyList(),
+                    genres = emptyList()
+                )
+            }
+
             val genresDeferred = async {
                 getGenresUseCase()
             }
@@ -143,7 +155,11 @@ class CatalogViewModel @Inject constructor(
 
             val error = genresResult.exceptionOrNull() ?: platformsResult.exceptionOrNull()
             if (error != null) {
-                _effect.send(ShowMessage("Couldn't load filter lists"))
+                _state.update {
+                    it.copy(
+                        isError = true
+                    )
+                }
             }
         }
     }

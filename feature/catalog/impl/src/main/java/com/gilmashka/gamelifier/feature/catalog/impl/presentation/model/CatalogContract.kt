@@ -16,7 +16,9 @@ data class CatalogState(
     val query: String = "",
 
     val orderingType: OrderingType = OrderingType.POPULARITY,
-    val orderingDirection: OrderingDirection = OrderingDirection.DESC
+    val orderingDirection: OrderingDirection = OrderingDirection.DESC,
+
+    val isError: Boolean = false,
 )
 
 sealed interface CatalogIntent {
@@ -26,7 +28,8 @@ sealed interface CatalogIntent {
     data class SearchInput(val query: String) : CatalogIntent
 
     data class OrderingTypeClicked(val type: OrderingType): CatalogIntent
-    object OrderingDirectionToggle: CatalogIntent
+    data object OrderingDirectionToggle: CatalogIntent
+    data object RefreshFilters: CatalogIntent
 }
 
 sealed interface CatalogEffect {
