@@ -1,19 +1,21 @@
 package com.gilmashka.gamelifier.feature.catalog.impl.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -36,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -46,11 +50,11 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.gilmashka.gamelifier.core.ui.components.ErrorCard
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
 import com.gilmashka.gamelifier.core.ui.components.GamelifierGameCard
+import com.gilmashka.gamelifier.core.ui.components.GamelifierPrimaryIconButton
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
-import com.gilmashka.gamelifier.core.ui.components.GamelifierSecondaryButton
-import com.gilmashka.gamelifier.core.ui.components.GamelifierSecondaryIconButton
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSortSelector
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
@@ -58,6 +62,8 @@ import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingType
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.GenreStateCurrent
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.PlatformsStateCurrent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.viewmodel.CatalogViewModel
 
 @Composable
@@ -140,18 +146,11 @@ internal fun CatalogScreen(
                 }
 
                 is LoadState.Error -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(text = refreshState.error.localizedMessage ?: "Ошибка загрузки")
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = { games.retry() }) {
-                            Text(text = "Повторить")
-                        }
-                    }
+                    ErrorCard(
+                        title = "Failed to load catalog",
+                        message = refreshState.error.localizedMessage ?: "Unable to load games.",
+                        onRetryClick = { games.retry() },
+                    )
                 }
 
                 is LoadState.NotLoading -> {
@@ -276,35 +275,120 @@ fun TopScaffoldBar(
                     }
                 )
 
-                if (state.isError){
-                    GamelifierSecondaryIconButton(
-                        icon = Icons.Default.Refresh,
-                        onClick = {
-                            onIntent(CatalogIntent.RefreshFilters)
-                        },
-                        modifier = Modifier.size(32.dp),
-                        contentDescription = "refresh filters"
-                    )
-                } else {
-                    GamelifierFilterDropdownChip(
-                        items = state.genres,
-                        selectedItem = state.currentGenre,
-                        defaultLabel = "Genre",
-                        itemLabel = {it.name},
-                        onItemSelected = { genre ->
-                            onIntent(CatalogIntent.GenreClicked(genre))
+                when (val genreState = state.genreState) {
+                    is GenreStateCurrent.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .widthIn(min = 124.dp)
+                                .height(FilterChipDefaults.Height),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
                         }
-                    )
+                    }
+                    is GenreStateCurrent.Error -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .widthIn(min = 124.dp)
+                                .height(FilterChipDefaults.Height)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { onIntent(CatalogIntent.RefreshGenres) }
+                                .border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = MaterialTheme.shapes.medium,
+                                )
+                                .padding(end = 6.dp),
+                        ) {
+                            GamelifierPrimaryIconButton(
+                                icon = Icons.Default.Refresh,
+                                onClick = { onIntent(CatalogIntent.RefreshGenres) },
+                                modifier = Modifier.size(FilterChipDefaults.Height),
+                                contentDescription = "Retry genres",
+                            )
+                            Text(
+                                text = "Retry genres",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                    is GenreStateCurrent.Content -> {
+                        GamelifierFilterDropdownChip(
+                            items = genreState.genres,
+                            selectedItem = state.currentGenre,
+                            defaultLabel = "Genre",
+                            itemLabel = { it.name },
+                            onItemSelected = { genre ->
+                                onIntent(CatalogIntent.GenreClicked(genre))
+                            },
+                        )
+                    }
+                }
 
-                    GamelifierFilterDropdownChip(
-                        items = state.platforms,
-                        selectedItem = state.currentPlatform,
-                        defaultLabel = "Platform",
-                        itemLabel = {it.name},
-                        onItemSelected = { platform ->
-                            onIntent(CatalogIntent.PlatformClicked(platform))
+                when (val platformState = state.platformState) {
+                    is PlatformsStateCurrent.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .widthIn(min = 136.dp)
+                                .height(FilterChipDefaults.Height),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
                         }
-                    )
+                    }
+                    is PlatformsStateCurrent.Error -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .widthIn(min = 136.dp)
+                                .height(FilterChipDefaults.Height)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { onIntent(CatalogIntent.RefreshPlatforms) }
+                                .border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = MaterialTheme.shapes.medium,
+                                )
+                                .padding(end = 6.dp),
+                        ) {
+                            GamelifierPrimaryIconButton(
+                                icon = Icons.Default.Refresh,
+                                onClick = { onIntent(CatalogIntent.RefreshPlatforms) },
+                                modifier = Modifier.size(FilterChipDefaults.Height),
+                                contentDescription = "Retry platforms",
+                            )
+                            Text(
+                                text = "Retry platforms",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                    is PlatformsStateCurrent.Content -> {
+                        GamelifierFilterDropdownChip(
+                            items = platformState.platforms,
+                            selectedItem = state.currentPlatform,
+                            defaultLabel = "Platform",
+                            itemLabel = { it.name },
+                            onItemSelected = { platform ->
+                                onIntent(CatalogIntent.PlatformClicked(platform))
+                            },
+                        )
+                    }
                 }
             }
         }

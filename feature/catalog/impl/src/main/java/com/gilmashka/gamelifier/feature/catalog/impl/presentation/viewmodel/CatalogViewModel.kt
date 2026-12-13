@@ -11,13 +11,15 @@ import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetGenresUseC
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetPlatformsUseCase
 import com.gilmashka.gamelifier.feature.catalog.api.domain.usecase.GetStartFeedUseCase
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect
-import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect.*
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect.NavigateToDetails
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogEffect.ShowMessage
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogIntent
 import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.CatalogState
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.GenreStateCurrent
+import com.gilmashka.gamelifier.feature.catalog.impl.presentation.model.PlatformsStateCurrent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -120,47 +122,71 @@ class CatalogViewModel @Inject constructor(
                 }
             }
 
-            CatalogIntent.RefreshFilters -> {
-                loadFilters()
+            CatalogIntent.RefreshGenres -> {
+                loadGenres()
+            }
+            CatalogIntent.RefreshPlatforms -> {
+                loadPlatforms()
             }
         }
     }
 
     fun loadFilters() {
+        loadGenres()
+        loadPlatforms()
+    }
+
+    private fun loadGenres() {
         viewModelScope.launch {
             _state.update {
                 it.copy(
-                    isError = false,
-                    platforms = emptyList(),
-                    genres = emptyList()
+                    genreState = GenreStateCurrent.Loading
                 )
             }
 
-            val genresDeferred = async {
-                getGenresUseCase()
-            }
-            val platformsDeferred = async {
-                getPlatformsUseCase()
-            }
-
-            val genresResult = genresDeferred.await()
-            val platformsResult = platformsDeferred.await()
-
-            _state.update { currentState ->
-                currentState.copy(
-                    genres = genresResult.getOrNull() ?: currentState.genres,
-                    platforms = platformsResult.getOrNull() ?: currentState.platforms
-                )
-            }
-
-            val error = genresResult.exceptionOrNull() ?: platformsResult.exceptionOrNull()
-            if (error != null) {
-                _state.update {
-                    it.copy(
-                        isError = true
-                    )
+            getGenresUseCase().fold(
+                onSuccess = { genres ->
+                    _state.update {
+                        it.copy(
+                            genreState = GenreStateCurrent.Content(genres = genres)
+                        )
+                    }
+                },
+                onFailure = { message ->
+                    _state.update {
+                        it.copy(
+                            genreState = GenreStateCurrent.Error(message = message::class.simpleName ?: "Unknown genre load error")
+                        )
+                    }
                 }
+            )
+        }
+    }
+
+    private fun loadPlatforms() {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    platformState = PlatformsStateCurrent.Loading
+                )
             }
+
+            getPlatformsUseCase().fold(
+                onSuccess = { platforms ->
+                    _state.update {
+                        it.copy(
+                            platformState = PlatformsStateCurrent.Content(platforms = platforms)
+                        )
+                    }
+                },
+                onFailure = { throwable ->
+                    _state.update {
+                        it.copy(
+                            platformState = PlatformsStateCurrent.Error(message = throwable::class.simpleName ?: "Unknown platforms load error")
+                        )
+                    }
+                }
+            )
         }
     }
 

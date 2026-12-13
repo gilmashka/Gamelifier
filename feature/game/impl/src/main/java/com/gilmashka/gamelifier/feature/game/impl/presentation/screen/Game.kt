@@ -27,6 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.gilmashka.gamelifier.core.ui.components.ErrorCard
 import com.gilmashka.gamelifier.feature.game.impl.presentation.model.GameEffect
 import com.gilmashka.gamelifier.feature.game.impl.presentation.model.GameIntent
 import com.gilmashka.gamelifier.feature.game.impl.presentation.model.GameStateCurrent
@@ -123,15 +124,17 @@ internal fun GameScreen(
                         )
                     }
                 }
-                is GameStateCurrent.Error -> GameErrorContent(
-                    message = currentState.message,
-                    onRetryClick = {
-                        onIntent(GameIntent.RefreshPage)
-                    },
-                    onBackClick = {
-                        onIntent(GameIntent.BackToCatalog)
-                    }
-                )
+                is GameStateCurrent.Error -> {
+                    ErrorCard(
+                        message = currentState.message,
+                        onRetryClick = {
+                            onIntent(GameIntent.RefreshPage)
+                        },
+                        onBackClick = {
+                            onIntent(GameIntent.BackToCatalog)
+                        }
+                    )
+                }
                 GameStateCurrent.Loading -> {
                     GameLoadingContent()
                 }

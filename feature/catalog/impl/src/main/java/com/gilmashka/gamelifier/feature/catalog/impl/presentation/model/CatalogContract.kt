@@ -8,8 +8,8 @@ import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 data class CatalogState(
     val isRefreshing: Boolean = false,
 
-    val genres: List<Genre> = emptyList(),
-    val platforms: List<Platform> = emptyList(),
+    val genreState: GenreStateCurrent = GenreStateCurrent.Loading,
+    val platformState: PlatformsStateCurrent = PlatformsStateCurrent.Loading,
     val currentGenre: Genre? = null,
     val currentPlatform: Platform? = null,
 
@@ -17,9 +17,19 @@ data class CatalogState(
 
     val orderingType: OrderingType = OrderingType.POPULARITY,
     val orderingDirection: OrderingDirection = OrderingDirection.DESC,
-
-    val isError: Boolean = false,
 )
+
+sealed interface PlatformsStateCurrent{
+    data class Content(val platforms: List<Platform> = emptyList()): PlatformsStateCurrent
+    data class Error(val message: String?): PlatformsStateCurrent
+    data object Loading: PlatformsStateCurrent
+}
+
+sealed interface GenreStateCurrent {
+    data class Content(val genres: List<Genre> = emptyList()): GenreStateCurrent
+    data class Error(val message: String): GenreStateCurrent
+    data object Loading: GenreStateCurrent
+}
 
 sealed interface CatalogIntent {
     data class GameClicked(val gameId: Int) : CatalogIntent
@@ -29,7 +39,9 @@ sealed interface CatalogIntent {
 
     data class OrderingTypeClicked(val type: OrderingType): CatalogIntent
     data object OrderingDirectionToggle: CatalogIntent
-    data object RefreshFilters: CatalogIntent
+
+    data object RefreshGenres: CatalogIntent
+    data object RefreshPlatforms: CatalogIntent
 }
 
 sealed interface CatalogEffect {
