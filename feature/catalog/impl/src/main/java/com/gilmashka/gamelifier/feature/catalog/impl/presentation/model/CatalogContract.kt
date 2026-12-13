@@ -6,8 +6,6 @@ import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingType
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Platform
 
 data class CatalogState(
-    val isRefreshing: Boolean = false,
-
     val genreState: GenreStateCurrent = GenreStateCurrent.Loading,
     val platformState: PlatformsStateCurrent = PlatformsStateCurrent.Loading,
     val currentGenre: Genre? = null,

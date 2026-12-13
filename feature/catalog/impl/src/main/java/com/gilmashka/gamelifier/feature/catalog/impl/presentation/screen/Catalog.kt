@@ -133,19 +133,23 @@ internal fun CatalogScreen(
             SnackbarHost(hostState = snackbarHostState)
         }
     ) { innerPadding ->
-        Box(
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = {
+                games.refresh()
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
             when (val refreshState = games.loadState.refresh) {
-                is LoadState.Loading -> {
+                is LoadState.Loading if games.itemCount == 0 -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
 
-                is LoadState.Error -> {
+                is LoadState.Error if games.itemCount == 0 -> {
                     ErrorCard(
                         title = "Failed to load catalog",
                         message = refreshState.error.localizedMessage ?: "Unable to load games.",
@@ -153,71 +157,63 @@ internal fun CatalogScreen(
                     )
                 }
 
-                is LoadState.NotLoading -> {
-                    PullToRefreshBox(
-                        isRefreshing = isRefreshing,
-                        onRefresh = {
-                            games.refresh()
-                        },
-                        modifier = Modifier.fillMaxSize()
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            items(
-                                count = games.itemCount,
-                                key = games.itemKey { it.id },
-                            ) { index ->
-                                val game = games[index]
-                                if (game != null) {
-                                    GamelifierGameCard(
-                                        id = game.id,
-                                        name = game.name,
-                                        backgroundImage = game.backgroundImage,
-                                        rating = game.rating,
-                                        metacritic = game.metacritic,
-                                        released = game.released,
-                                        onClick = { id ->
-                                            onIntent(CatalogIntent.GameClicked(id))
-                                        }
-                                    )
+                        items(
+                            count = games.itemCount,
+                            key = games.itemKey { it.id },
+                        ) { index ->
+                            val game = games[index]
+                            if (game != null) {
+                                GamelifierGameCard(
+                                    id = game.id,
+                                    name = game.name,
+                                    backgroundImage = game.backgroundImage,
+                                    rating = game.rating,
+                                    metacritic = game.metacritic,
+                                    released = game.released,
+                                    onClick = { id ->
+                                        onIntent(CatalogIntent.GameClicked(id))
+                                    }
+                                )
+                            }
+                        }
+
+                        when (games.loadState.append) {
+                            is LoadState.Loading -> {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        CircularProgressIndicator()
+                                    }
                                 }
                             }
 
-                            when (games.loadState.append) {
-                                is LoadState.Loading -> {
-                                    item {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            CircularProgressIndicator()
+                            is LoadState.Error -> {
+                                item {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Text(text = "Failed to load more")
+                                        Button(onClick = { games.retry() }) {
+                                            Text(text = "Retry")
                                         }
                                     }
                                 }
-
-                                is LoadState.Error -> {
-                                    item {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                        ) {
-                                            Text(text = "Не удалось загрузить ещё")
-                                            Button(onClick = { games.retry() }) {
-                                                Text(text = "Повторить")
-                                            }
-                                        }
-                                    }
-                                }
-
-                                is LoadState.NotLoading -> Unit
                             }
+
+                            is LoadState.NotLoading -> Unit
                         }
                     }
                 }

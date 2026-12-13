@@ -119,7 +119,7 @@ class CatalogViewModel @Inject constructor(
         }
     }
 
-    fun loadFilters() {
+    private fun loadFilters() {
         loadGenres()
         loadPlatforms()
     }
@@ -179,7 +179,7 @@ class CatalogViewModel @Inject constructor(
     }
 
     private fun searchQueryUpdater(text: String): Boolean {
-        return text.length <= 25
+        return text.length <= 30
     }
 
     private data class FeedFilterParams(
