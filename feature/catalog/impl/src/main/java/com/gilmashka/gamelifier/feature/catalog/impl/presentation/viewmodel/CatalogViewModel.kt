@@ -84,20 +84,14 @@ class CatalogViewModel @Inject constructor(
             }
 
             is CatalogIntent.GenreClicked -> {
-                _state.update { currentState ->
-                    currentState.copy(currentGenre = intent.genre)
-                }
+                _state.update { it.copy(currentGenre = intent.genre) }
             }
             is CatalogIntent.PlatformClicked -> {
-                _state.update { currentState ->
-                    currentState.copy(currentPlatform = intent.platform)
-                }
+                _state.update { it.copy(currentPlatform = intent.platform) }
             }
             is CatalogIntent.SearchInput -> {
                 if (searchQueryUpdater(intent.query)) {
-                    _state.update { currentState ->
-                        currentState.copy(query = intent.query)
-                    }
+                    _state.update { it.copy(query = intent.query) }
                 } else {
                     viewModelScope.launch {
                         _effect.send(ShowMessage(message = "Search query too long"))
@@ -107,19 +101,13 @@ class CatalogViewModel @Inject constructor(
 
             CatalogIntent.OrderingDirectionToggle -> {
                 if (_state.value.orderingDirection == OrderingDirection.ASC) {
-                    _state.update { currentValue ->
-                        currentValue.copy(orderingDirection = OrderingDirection.DESC)
-                    }
+                    _state.update { it.copy(orderingDirection = OrderingDirection.DESC) }
                 } else {
-                    _state.update { currentValue ->
-                        currentValue.copy(orderingDirection = OrderingDirection.ASC)
-                    }
+                    _state.update { it.copy(orderingDirection = OrderingDirection.ASC) }
                 }
             }
             is CatalogIntent.OrderingTypeClicked -> {
-                _state.update { currentValue ->
-                    currentValue.copy(orderingType = intent.type)
-                }
+                _state.update { it.copy(orderingType = intent.type) }
             }
 
             CatalogIntent.RefreshGenres -> {

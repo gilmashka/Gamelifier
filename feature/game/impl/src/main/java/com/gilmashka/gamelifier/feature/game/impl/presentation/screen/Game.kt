@@ -63,7 +63,7 @@ fun GameRoute(
     }
 
     GameScreen(
-        currentState = state.current,
+        state = state.current,
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent
     )
@@ -72,12 +72,12 @@ fun GameRoute(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GameScreen(
-    currentState: GameStateCurrent,
+    state: GameStateCurrent,
     snackbarHostState: SnackbarHostState,
     onIntent: (GameIntent) -> Unit,
 ) {
-    val showBackFab = currentState is GameStateCurrent.Content ||
-            currentState is GameStateCurrent.Loading
+    val showBackFab = state is GameStateCurrent.Content ||
+            state is GameStateCurrent.Loading
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -110,7 +110,7 @@ internal fun GameScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (currentState) {
+            when (state) {
                 is GameStateCurrent.Content -> {
                     PullToRefreshBox(
                         isRefreshing = false,
@@ -120,13 +120,13 @@ internal fun GameScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         GameCard(
-                            game = currentState.game
+                            game = state.game
                         )
                     }
                 }
                 is GameStateCurrent.Error -> {
                     ErrorCard(
-                        message = currentState.message,
+                        message = state.message,
                         onRetryClick = {
                             onIntent(GameIntent.RefreshPage)
                         },
