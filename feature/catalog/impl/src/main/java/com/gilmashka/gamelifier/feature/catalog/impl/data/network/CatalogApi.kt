@@ -17,7 +17,8 @@ internal interface CatalogApi {
         @Query(value = "genres") genreId: String? = null,
         @Query(value = "platforms") platformId: String? = null,
         @Query(value = "search") query: String? = null,
-        @Query("metacritic") metacritic: String? = DEFAULT_CONSTRAINT
+        @Query("metacritic") metacritic: String? = DEFAULT_CONSTRAINT,
+        @Query("search_precise") accurateSearch: Boolean = DEFAULT_SEARCH_ACCURACY
     ): Response<FeedDto>
 
     @GET("genres")
@@ -39,5 +40,7 @@ internal interface CatalogApi {
         const val DEFAULT_PLATFORM_AND_GENRES_ORDERING = "-games_count"
         const val DEFAULT_PLATFORM_AND_GENRES_PAGE_SIZE = 50
         const val DEFAULT_CONSTRAINT = "1,100"
+
+        const val DEFAULT_SEARCH_ACCURACY = true
     }
 }
