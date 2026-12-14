@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "380339364770",
+    "project_id": "gamelifier",
+    "storage_bucket": "gamelifier.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:380339364770:android:7b6f010b6df565a867c8fb",
+        "android_client_info": {
+          "package_name": "com.gilmashka.gamelifier"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhmUCjfVZ1fWuFXj9RRsrUAtsDk-6R0H0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
