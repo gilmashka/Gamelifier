@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.gilmashka.gamelifier.core.firebase.analytics.AnalyticsTracker
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Ordering
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
@@ -37,6 +38,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class CatalogViewModel @Inject constructor(
+    private val analyticsTracker: AnalyticsTracker,
     getStartFeedUseCase: GetStartFeedUseCase,
     private val getGenresUseCase: GetGenresUseCase,
     private val getPlatformsUseCase: GetPlatformsUseCase
@@ -73,6 +75,7 @@ class CatalogViewModel @Inject constructor(
         .cachedIn(viewModelScope)
 
     init {
+        analyticsTracker.analyseScreenOpening(screenName = "CATALOG")
         loadFilters()
     }
     fun onIntent(intent: CatalogIntent) {
@@ -85,9 +88,23 @@ class CatalogViewModel @Inject constructor(
 
             is CatalogIntent.GenreClicked -> {
                 _state.update { it.copy(currentGenre = intent.genre) }
+                analyticsTracker.analyseEvent(
+                    eventName = "catalog_filter",
+                    eventParameters = mapOf(
+                        "filter_type" to "genre",
+                        "value" to (_state.value.currentGenre?.name ?: "ANY")
+                    )
+                )
             }
             is CatalogIntent.PlatformClicked -> {
                 _state.update { it.copy(currentPlatform = intent.platform) }
+                analyticsTracker.analyseEvent(
+                    eventName = "catalog_filter",
+                    eventParameters = mapOf(
+                        "filter_type" to "platform",
+                        "value" to (_state.value.currentPlatform?.name ?: "ANY")
+                    )
+                )
             }
             is CatalogIntent.SearchInput -> {
                 if (searchQueryUpdater(intent.query)) {
@@ -108,6 +125,13 @@ class CatalogViewModel @Inject constructor(
             }
             is CatalogIntent.OrderingTypeClicked -> {
                 _state.update { it.copy(orderingType = intent.type) }
+                analyticsTracker.analyseEvent(
+                    eventName = "catalog_sort",
+                    eventParameters = mapOf(
+                        "sort_type" to _state.value.orderingType.name,
+                        "value" to _state.value.orderingDirection.name
+                    )
+                )
             }
 
             CatalogIntent.RefreshGenres -> {

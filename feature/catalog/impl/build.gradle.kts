@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":feature:catalog:api"))
     implementation(project(":core:network"))
     implementation(project(":core:ui"))
+    implementation(project(":core:firebase"))
 
     // Serialization
     implementation(libs.kotlinx.serialization)

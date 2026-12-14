@@ -3,6 +3,7 @@ package com.gilmashka.gamelifier.feature.game.impl.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gilmashka.gamelifier.core.firebase.analytics.AnalyticsTracker
 import com.gilmashka.gamelifier.feature.game.api.domain.usecase.GetGameDetailsUseCase
 import com.gilmashka.gamelifier.feature.game.impl.presentation.model.GameEffect
 import com.gilmashka.gamelifier.feature.game.impl.presentation.model.GameIntent
@@ -21,6 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
+    analyticsTracker: AnalyticsTracker,
     private val getGameDetailsUseCase: GetGameDetailsUseCase,
     savedStateHandle: SavedStateHandle,
 ): ViewModel() {
@@ -34,6 +36,7 @@ class GameViewModel @Inject constructor(
     val effect: Flow<GameEffect> = _effect.receiveAsFlow()
 
     init {
+        analyticsTracker.analyseScreenOpening(screenName = "GAME_DETAILS")
         loadGameDetails()
     }
 
