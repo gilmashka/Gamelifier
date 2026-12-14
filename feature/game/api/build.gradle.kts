@@ -6,31 +6,37 @@ plugins {
 
 android {
     namespace = "com.gilmashka.gamelifier.feature.game.api"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
 }
 
 dependencies {
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.material)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
+    // Project modules
 
+    // Serialization
+
+    // Network & paging
+
+    // Compose & UI
+
+    // DI
     implementation(libs.hilt)
-    implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
+
+    // AndroidX core
+    implementation(libs.androidx.core.ktx)
+
+    // Tests
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
 }

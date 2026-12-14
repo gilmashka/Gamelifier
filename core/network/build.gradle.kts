@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.konan.properties.Properties
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.library)
@@ -9,17 +9,14 @@ plugins {
 
 android {
     namespace = "com.gilmashka.gamelifier.core.network"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
-    buildFeatures{
+    buildFeatures {
         buildConfig = true
     }
 
     defaultConfig {
         minSdk = 24
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         val properties = Properties()
@@ -31,6 +28,7 @@ android {
         val apiKey = properties.getProperty("RAWG_API_KEY") ?: ""
         buildConfigField("String", "RAWG_API_KEY", "\"$apiKey\"")
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -38,16 +36,26 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
+    // Project modules
 
+    // Serialization
+    implementation(libs.kotlinx.serialization)
+
+    // Network & paging
     implementation(libs.retrofit2)
     implementation(libs.retrofit2.converter.kotlinx.serialization)
     implementation(libs.okhttp3)
     implementation(libs.okhttp.logging.interceptor)
-    implementation(libs.kotlinx.serialization)
 
+    // Compose & UI
+
+    // DI
     implementation(libs.hilt)
     ksp(libs.hilt.compiler)
 
+    // AndroidX core
+    implementation(libs.androidx.core.ktx)
+
+    // Tests
     testImplementation(libs.junit)
 }
