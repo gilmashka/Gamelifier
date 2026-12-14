@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 android {
@@ -42,6 +43,7 @@ dependencies {
     // Project modules
     implementation(project(":core:network"))
     implementation(project(":core:ui"))
+    implementation(project(":core:firebase"))
     implementation(project(":feature:catalog:impl"))
     implementation(project(":feature:game:impl"))
 

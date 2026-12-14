@@ -7,7 +7,7 @@ import javax.inject.Singleton
 @Singleton
 class LoggingAnalyticsTracker @Inject constructor(): AnalyticsTracker {
     override fun analyseScreenOpening(screenName: String) {
-        Log.i("SCREEN_OPEN", screenName)
+        Log.i(TAG, screenName)
     }
 
     override fun analyseEvent(
@@ -17,6 +17,10 @@ class LoggingAnalyticsTracker @Inject constructor(): AnalyticsTracker {
         val msg = eventParameters.entries.joinToString(separator = "\n") { (parameter, value) ->
             "Parameter: $parameter, Value: $value"
         }
-        Log.d("AnalyticsTag", msg)
+        Log.d(TAG, msg)
+    }
+
+    companion object {
+        const val TAG = "AnalyticsTracker"
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.gilmashka.gamelifier.core.firebase.analytics.AnalyticsTracker
+import com.gilmashka.gamelifier.core.firebase.crashlytics.CrashlyticsTracker
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.GamePreview
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.Ordering
 import com.gilmashka.gamelifier.feature.catalog.api.domain.model.OrderingDirection
@@ -39,6 +40,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel
 class CatalogViewModel @Inject constructor(
     private val analyticsTracker: AnalyticsTracker,
+    private val crashlyticsTracker: CrashlyticsTracker,
     getStartFeedUseCase: GetStartFeedUseCase,
     private val getGenresUseCase: GetGenresUseCase,
     private val getPlatformsUseCase: GetPlatformsUseCase
@@ -164,12 +166,13 @@ class CatalogViewModel @Inject constructor(
                         )
                     }
                 },
-                onFailure = { message ->
+                onFailure = { throwable ->
                     _state.update {
                         it.copy(
-                            genreState = GenreStateCurrent.Error(message = message::class.simpleName ?: "Unknown genre load error")
+                            genreState = GenreStateCurrent.Error(message = throwable::class.simpleName ?: "Unknown genre load error")
                         )
                     }
+                    crashlyticsTracker.log(message = "Genre load fail")
                 }
             )
         }
@@ -197,6 +200,7 @@ class CatalogViewModel @Inject constructor(
                             platformState = PlatformsStateCurrent.Error(message = throwable::class.simpleName ?: "Unknown platforms load error")
                         )
                     }
+                    crashlyticsTracker.log(message = "Platform load fail")
                 }
             )
         }
