@@ -4,6 +4,7 @@ import com.gilmashka.gamelifier.feature.auth.api.domain.model.SignInForm
 import com.gilmashka.gamelifier.feature.auth.api.domain.model.SignUpForm
 import com.gilmashka.gamelifier.feature.auth.api.domain.model.User
 import com.gilmashka.gamelifier.feature.auth.api.domain.repository.AuthRepository
+import com.gilmashka.network.safeCall
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.channels.awaitClose
@@ -26,33 +27,44 @@ class FirebaseAuthRepository @Inject constructor(
 
     override fun currentUserSnapshot(): User? = firebaseAuth.currentUser?.toUser()
 
-    override suspend fun signIn(form: SignInForm): Result<User> = runCatching {
-        val authResult = firebaseAuth
-            .signInWithEmailAndPassword(form.email.trim(), form.password)
-            .await()
-        val firebaseUser = authResult.user ?: error("FirebaseUser is null after signIn")
-        firebaseUser.toUser()
+    override suspend fun signIn(form: SignInForm): Result<User> {
+        return safeCall {
+            val authResult = firebaseAuth
+                .signInWithEmailAndPassword(form.email.trim(), form.password)
+                .await()
+            val firebaseUser = checkNotNull(authResult.user) { "User mustn't be null" }
+            firebaseUser.toUser()
+        }
     }
 
-    override suspend fun signUp(form: SignUpForm): Result<User> = runCatching {
-        val authResult = firebaseAuth
-            .createUserWithEmailAndPassword(form.email.trim(), form.password)
-            .await()
-        val firebaseUser = authResult.user ?: error("FirebaseUser is null after signUp")
-        // TODO(Сделать запрос к FireStore)
-        firebaseUser.toUser(fallbackNickname = form.nickname.trim())
+
+    override suspend fun signUp(form: SignUpForm): Result<User> {
+        return safeCall {
+            val authResult = firebaseAuth
+                .createUserWithEmailAndPassword(form.email.trim(), form.password)
+                .await()
+            val firebaseUser = checkNotNull(authResult.user) { "User mustn't be null" }
+            //TODO req to FStore
+            firebaseUser.toUser(
+                nickname = form.nickname.trim(),
+                //todo: nickname
+                )
+        }
     }
 
-    override suspend fun signOut(): Result<Unit> = runCatching {
+    override suspend fun signOut(): Result<Unit> = safeCall {
         firebaseAuth.signOut()
     }
 
-    private fun FirebaseUser.toUser(fallbackNickname: String = ""): User = User(
+    private fun FirebaseUser.toUser(
+        nickname: String = "",
+        avatar: String? = null
+        ): User = User(
         id = uid,
         email = email.orEmpty(),
-        nickname = fallbackNickname.ifBlank {
+        nickname = nickname.ifBlank {
             displayName ?: email?.substringBefore("@").orEmpty()
         },
-        avatar = photoUrl?.toString(),
+        avatar = avatar,
     )
 }
