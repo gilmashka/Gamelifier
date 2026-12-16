@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +31,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.gilmashka.gamelifier.core.ui.components.GamelifierLoadingIndicator
 import com.gilmashka.gamelifier.core.ui.theme.GamelifierTheme
 import com.gilmashka.gamelifier.feature.game.api.domain.model.GameDetails
 import java.lang.String.format
@@ -281,8 +281,6 @@ internal fun GameLoadingContent(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
-            color = MaterialTheme.colorScheme.primary,
-        )
+        GamelifierLoadingIndicator()
     }
 }

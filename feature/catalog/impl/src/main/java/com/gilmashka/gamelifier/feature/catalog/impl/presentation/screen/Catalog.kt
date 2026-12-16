@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -53,6 +52,7 @@ import androidx.paging.compose.itemKey
 import com.gilmashka.gamelifier.core.ui.components.ErrorCard
 import com.gilmashka.gamelifier.core.ui.components.GamelifierFilterDropdownChip
 import com.gilmashka.gamelifier.core.ui.components.GamelifierGameCard
+import com.gilmashka.gamelifier.core.ui.components.GamelifierLoadingIndicator
 import com.gilmashka.gamelifier.core.ui.components.GamelifierPrimaryIconButton
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSearchField
 import com.gilmashka.gamelifier.core.ui.components.GamelifierSortSelector
@@ -144,7 +144,7 @@ internal fun CatalogScreen(
         ) {
             when (val refreshState = games.loadState.refresh) {
                 is LoadState.Loading if games.itemCount == 0 -> {
-                    CircularProgressIndicator(
+                    GamelifierLoadingIndicator(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
@@ -192,7 +192,7 @@ internal fun CatalogScreen(
                                             .padding(16.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        CircularProgressIndicator()
+                                        GamelifierLoadingIndicator()
                                     }
                                 }
                             }
@@ -279,8 +279,8 @@ fun TopScaffoldBar(
                                 .height(FilterChipDefaults.Height),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
+                            GamelifierLoadingIndicator(
+                                size = 24.dp,
                                 strokeWidth = 2.dp,
                             )
                         }
@@ -337,8 +337,8 @@ fun TopScaffoldBar(
                                 .height(FilterChipDefaults.Height),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
+                            GamelifierLoadingIndicator(
+                                size = 24.dp,
                                 strokeWidth = 2.dp,
                             )
                         }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -109,7 +108,7 @@ fun GamelifierGameCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
+                    .height(144.dp),
             ) {
                 GameCoverSection(
                     imageUrl = backgroundImage,
@@ -129,6 +128,7 @@ fun GamelifierGameCard(
                     metacritic = metacritic,
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .padding(vertical = 14.dp, horizontal = 12.dp),
                 )
             }
@@ -192,7 +192,7 @@ private fun GameRatingsSection(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
